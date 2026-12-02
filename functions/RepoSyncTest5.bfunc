@@ -84,7 +84,7 @@ function DisplayBanner_NoColor() {
     echo "---------------------------------------------------------------------"
     echo "Number Of Excludes: $NumOfExcludes"
     echo "------------------------------------------------------------------------------------------------------------------------------------------"
-    echo "Excluding Packages: $exclude_string" | fold -s -w 80 # Fold wraps test cleanly.
+    echo "Excluding Packages: $exclude_string" | fold -s -w 100 # Fold wraps test cleanly.
     echo "------------------------------------------------------------------------------------------------------------------------------------------"
 }
 
@@ -96,7 +96,7 @@ function DisplayBanner_WithColor() {
     echo "${green}---------------------------------------------------------------------${reset}"
     echo "${brightwhite}Number Of Excludes: ${brightblue}$NumOfExcludes${reset}"
     echo "${green}------------------------------------------------------------------------------------------------------------------------------------------${reset}"
-    echo "${brightwhite}Excluding Packages: ${brightblue}$exclude_string${reset}" | fold -s -w 80 # Fold wraps test cleanly.
+    echo "${brightwhite}Excluding Packages: ${brightblue}$exclude_string${reset}" | fold -s -w 100 # Fold wraps test cleanly.
     echo "${green}------------------------------------------------------------------------------------------------------------------------------------------${reset}"
 }
 
