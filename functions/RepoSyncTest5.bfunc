@@ -85,13 +85,13 @@ function DisplayBanner_NoColor() {
 
 function DisplayBanner_WithColor() {
     echo "${green}-----------------------------------------------------${reset}"
-    echo "Syncing Repository: $REPO_ID"
+    echo "${brightwhite}Syncing Repository: ${brightblue}$REPO_ID${reset}"
     echo "${green}-----------------------------------------------------${reset}"
-    echo "Excludes File: $EXCLUDES_FILE"
+    echo "${brightwhite}Excludes File: ${brightblue}$EXCLUDES_FILE${reset}"
     echo "${green}-----------------------------------------------------${reset}"
-    echo "Number Of Excludes: $NumOfExcludes"
+    echo "${brightwhite}Number Of Excludes: ${brightblue}$NumOfExcludes${reset}"
     echo "${green}-----------------------------------------------------${reset}"
-    echo "Excluding Packages: $exclude_string"
+    echo "${brightwhite}Excluding Packages: ${brightblue}$exclude_string${reset}"
     echo "${green}-----------------------------------------------------${reset}"
 }
 
