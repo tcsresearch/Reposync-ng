@@ -5,7 +5,7 @@
 
 # Configuration #
 CONFIG_FILE="$(pwd)/config/RepoSyncTest.conf"
-FUNCTIONS_FILE="$(pwd)/functions/RepoSyncTest4.bfunc"
+FUNCTIONS_FILE="$(pwd)/functions/RepoSyncTest5.bfunc"
 EXCLUDES_FILE="$(pwd)/excludes/excludes.list"
 COLORS_FILE="$(pwd)/config/Colors2.conf"
 
