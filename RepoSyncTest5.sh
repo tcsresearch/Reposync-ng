@@ -5,7 +5,7 @@
 
 # Configuration #
 CONFIG_FILE="$(pwd)/config/RepoSyncTest.conf"
-FUNC_FILE="$(pwd)/functions/RepoSyncTest4.bfunc"
+FUNCTIONS_FILE="$(pwd)/functions/RepoSyncTest4.bfunc"
 EXCLUDES_FILE="$(pwd)/excludes/excludes.list"
 COLORS_FILE="$(pwd)/config/Colors2.conf"
 
@@ -24,11 +24,23 @@ function SanityChecker_ColorsFileExists() {
 fi
 }
 
+function SanityChecker_FunctionsFileExists() {
+# Ensure the functions file exists
+	if [ -f "$FUNCTIONS_FILE" ]; then
+		source "$FUNCTIONS_FILE"
+	else
+    	echo "ERROR: Functions file '$FUNCTIONS_FILE' not found." >&2
+    	return 1
+	fi
+}
+
 function SanityChecker_ExcludesFileExists() {
 # Ensure the excludes file exists
-	if [ ! -f "$EXCLUDES_FILE" ]; then
-    		echo "Error: Excludes file '$EXCLUDES_FILE' not found." >&2
-    		exit 1
+	if [ -f "$EXCLUDES_FILE" ]; then
+		source "$EXCLUDES_FILE"
+	else
+    	echo "ERROR: Excludes file '$EXCLUDES_FILE' not found." >&2
+    	return 1
 	fi
 }
 
@@ -61,8 +73,9 @@ SanityChecker() {
 
 SanityChecker_ColorsFileExists
 SanityChecker_ExcludesFileExists
+SanityChecker_FunctionsFileExists
 
-SanityChecker RepoSyncTest4.bfunc
+# SanityChecker RepoSyncTest4.bfunc
 
 DetermineNumOfExcludes
 ProcessExcludesFile
