@@ -77,7 +77,9 @@ SanityChecker_FunctionsFileExists
 
 # SanityChecker RepoSyncTest4.bfunc
 
+echo " "
 CheckForDuplicates # New TESTING Dec 2026.
+
 DetermineNumOfExcludes
 ProcessExcludesFile
 CheckRules_Excludes
