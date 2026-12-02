@@ -41,9 +41,11 @@ function DetermineNumOfExcludes() {
 function CheckForDuplicates() {
 	local duplicates
 	## TODO: Use SimonSed for ignoring blank lines/spaces.
+	##		 Use colors when available.
 	duplicates=$(sed -E 's/^[[:space:]]+|[[:space:]]+$//g' "$EXCLUDES_FILE" | grep -vE '^($|#)' | sort | uniq -d)
 
 	if [[ -n "$duplicates" ]]; then
+		echo " " # New Dec 2026
     	echo "Duplicate entries found in $EXCLUDES_FILE:"
     	echo "$duplicates"
     	# return 1 or exit 1
