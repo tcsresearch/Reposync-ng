@@ -3,6 +3,12 @@ The ultimate successor to MirrorMan's RepoSync scripts, (incl. RepoSync6.sh, Rep
 <h4> A Complex wrapper for reposync with many features </h4>
 <hr>
 
+<h3>Project Status</h3>
+<p>
+  <!-- SHELLCHECK_COMPLIANCE_START --> <strong>Shellcheck Date Of Compliance:</strong> Pending Execution <!-- SHELLCHECK_COMPLIANCE_END -->
+</p>
+<hr>
+
 > [!NOTE]
 > Reposync-ng is under active development and testing. <br>
 > It doesn't work at the moment, but after a few bugfixes, it should start becoming suitable for testing.
