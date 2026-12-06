@@ -54,7 +54,8 @@ function SanityChecker_ExcludesFileExists() {
 function DetermineNumOfExcludes() {
 # Read excludes file and determine the number of excluded packages
 	# NumOfExcludes=$(grep -cvE '^\s*(#|$)' excludes.list)
-	NumOfExcludes=$"(grep -cvE '^\s*(#|$)' $EXCLUDES_FILE)" # Fixes SC2086 and use variable
+	local NumOfExcludes
+	NumOfExcludes=$(grep -cvE '^\s*(#|$)' "$EXCLUDES_FILE") # Fixes SC2086 / Avoiding SC2155 / Use variable
 }
 
 function ProcessExcludesFile () {
