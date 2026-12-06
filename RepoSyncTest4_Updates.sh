@@ -3,11 +3,11 @@
 # shellcheck disable=SC2034
 
 # Configuration
-EXCLUDES_FILE="$(pwd)/excludes/excludes.list"
+EXCLUDES_FILE="$HOME/bin/excludes/excludes.list"
 REPO_ID="updates" # Change to your target repository ID
 DEST_DIR="/home/mirrors/dnf5-repos/Fedora"
 
-COLORS_FILE="$(pwd)/config/Colors2.conf"
+COLORS_FILE="$HOME/bin/config/Colors2.conf"
 IS_ColorsFile_Loaded="0"
 
 function LoadColors() {
@@ -53,11 +53,13 @@ function SanityChecker_ExcludesFileExists() {
 
 function DetermineNumOfExcludes() {
 # Read excludes file and determine the number of excluded packages
-	NumOfExcludes=$(grep -cvE '^\s*(#|$)' excludes.list)
+	# NumOfExcludes=$(grep -cvE '^\s*(#|$)' excludes.list)
+	NumOfExcludes=$"(grep -cvE '^\s*(#|$)' $EXCLUDES_FILE)" # Fixes SC2086 and use variable
 }
 
 function ProcessExcludesFile () {
 # Read the file, ignore blank lines/comments, and join with commas
+	## TODO: Use SimonSed once it is ready.
 	mapfile -t exclude_array < <(grep -v -E '^\s*(#|$)' "$EXCLUDES_FILE" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
 }
 
@@ -117,7 +119,7 @@ function CheckRules_Excludes() {
     	   dnf5 reposync --repo="$REPO_ID" --destdir="$DEST_DIR" --download-metadata --delete
 	else
     	# Combine array elements into a single comma-separated string
-    	  exclude_string=$(IFS=,; echo "${exclude_array[*]}")
+    	  exclude_string=$"(IFS=,; echo "${exclude_array[*]}")"
 
           DisplayBanner
 	  Do_RepoSync
