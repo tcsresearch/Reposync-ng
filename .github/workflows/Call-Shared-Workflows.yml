@@ -22,12 +22,3 @@ jobs:
   call-shared-workflow_update-compliance-date:
     uses: tcsresearch/shared-workflows/.github/workflows/update-compliance-date.yml@main
      
-Footer
-© 2026 GitHub, Inc.
-Footer navigation
-
-    Terms
-    Privacy
-    Security
-    Status
-    Community
