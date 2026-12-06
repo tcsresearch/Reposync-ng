@@ -5,7 +5,9 @@ The ultimate successor to MirrorMan's RepoSync scripts, (incl. RepoSync6.sh, Rep
 
 <h3>Project Status</h3>
 <p>
-  <!-- SHELLCHECK_COMPLIANCE_START --> <strong>Shellcheck Date Of Compliance:</strong> Pending Execution <!-- SHELLCHECK_COMPLIANCE_END -->
+  <!-- SHELLCHECK_COMPLIANCE_START -->
+**Shellcheck Date Of Compliance:** 2026-12-06
+<!-- SHELLCHECK_COMPLIANCE_END -->
 </p>
 <hr>
 
