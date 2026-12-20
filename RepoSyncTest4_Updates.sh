@@ -120,7 +120,8 @@ function CheckRules_Excludes() {
     	   dnf5 reposync --repo="$REPO_ID" --destdir="$DEST_DIR" --download-metadata --delete
 	else
     	# Combine array elements into a single comma-separated string
-    	  exclude_string=$"(IFS=,; echo "${exclude_array[*]}")"
+    	  # exclude_string=$"(IFS=,; echo "${exclude_array[*]}")"
+		  exclude_string="$(IFS=,; echo "${exclude_array[*]}")"
 
           DisplayBanner
 	  Do_RepoSync
