@@ -264,7 +264,8 @@ DisplayBanner
 # SanityChecker_ColorsFileExists
 SanityChecker_ExcludesFileExists
 
-  RepoSelect2
+  ### RepoSelect2
+  RepoSelect2 "$@"
 # ReadRepoInputVal
 # SanityChecker_CheckRepoInputVal
 
