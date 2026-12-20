@@ -22,7 +22,10 @@ function SanityChecker() {
 function CountLines() {
 	echo "Number Of Excludes: "
 	# grep -vE '^\s*(#|$)' excludes.list | wc -l
-	 grep -vE '^\s*(#|$)' "$Excludes_Folder/$Excludes_File" | wc -l
+	 ## grep -vE '^\s*(#|$)' "$Excludes_Folder/$Excludes_File" | wc -l
+	 # Fix ShellCheck SC2126
+	 grep -cvE '^\s*(#|$)' "$Excludes_Folder/$Excludes_File"
+
 	# echo "Number Of Excludes: $NumberOfExcludes"
 }
 
