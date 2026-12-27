@@ -133,6 +133,21 @@ f*-backgrounds-*
 
 
 ####################################################################################################################
+# PROGRAMMING LANGUAGES #                                                                                          #
+####################################################################################################################
+
+dotnet-*    # Microsoft's free, open-source, cross-platform application framework and CLI toolchain.
+
+fpc-*       # Free Pascal Compiler
+
+ghc-*       # Glasgow Haskell Compiler
+golang-*    # an open-source, statically typed, compiled programming language created at Google.
+
+ocaml-*     # (Objective Caml) is an industrial-strength, statically-typed functional programming language widely used on Linux for compilers, static analysis tools, financial systems, and systems programming.
+
+rust-*      # Rust is an officially supported programming language used to build components of the Linux kernel and user-space system utilities.
+
+####################################################################################################################
 # OTHER #                                                                                                          #
 ####################################################################################################################
 
@@ -150,22 +165,13 @@ claws-*
 cura-*
 
 dolphin-*
-dotnet-*
 dmlite-*
 
-
 emacs-*
-
-fpc-*       # Free Pascal Compiler
-
-ghc-*       # Glasgow Haskell Compiler
-golang-*    # an open-source, statically typed, compiled programming language created at Google.
 
 mesa-*      # the main open-source, user-space graphics library on Linux that translates API calls like OpenGL, Vulkan, OpenGL ES, and EGL into commands your GPU—or CPU—can actually render.
 
 root-*      # a community chat and voice/video app - not to be confused with the most powerful user on a Linux system.
-
-rust-*      # Rust is an officially supported programming language used to build components of the Linux kernel and user-space system utilities.
 
 wine-*      # a free, open-source compatibility layer that lets you run Windows applications and games on Linux—as well as macOS, BSD, and Solaris—without needing a Windows license, dual boot, or full virtual machine.
 
@@ -205,25 +211,14 @@ rocsparse
 ####################################################################################################################
 
 *-langpack-*
+langpacks-*
+langpacks-core-*
 
 ####################################################################################################################
 # TESSERACT-LANGPACKS #                                                                                            #
 ####################################################################################################################
 
 tesseract-langpack-*
-
-####################################################################################################################
-# LANGPACKS #                                                                                                      #
-####################################################################################################################
-
-langpacks-*
-
-####################################################################################################################
-# LANGPACKS-CORE #                                                                                                 #
-####################################################################################################################
-
-langpacks-core-*
-
 
 ####################################################################################################################
 # AVOGADRO-LANGPACK #                                                                                              #
@@ -274,10 +269,10 @@ pgadmin4-langpack-*
 shotcut-langpack-*
 
 
-
 ####################################################################################################################
 # DATA PACKAGES OCT 2026 #                                                                                         #
 ####################################################################################################################
+
 berusky2-data
 megaglest-data
 mysql-test-data
