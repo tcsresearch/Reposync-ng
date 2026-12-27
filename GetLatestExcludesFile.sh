@@ -4,19 +4,19 @@
 # shellcheck disable=SC2034
 
 # Define Program Version
-Cfg_EUU_Version="26.11.1"
+Cfg_EUU_Version="26.12.1"
 
 # Define Backup File Date Format
 Cfg_DateFmt="$(date +%Y%m%d)"
 
 # Define Files / Folders
-Cfg_COLORS_FILE="config/Colors2.conf"
+Cfg_COLORS_FILE="$HOME/bin/config/Colors2.conf"
 # Cfg_EXCLUDES_FOLDER="./excludes"
-Cfg_EXCLUDES_FOLDER="excludes"
+Cfg_EXCLUDES_FOLDER="$HOME/bin/excludes"
 Cfg_EXCLUDES_FILE="excludes.list"
 Cfg_EXCLUDES_URL="https://github.com/tcsresearch/Reposync-ng/raw/refs/heads/main/excludes/excludes.list"
-Cfg_BACKUP_FOLDER="excludes/_Backups"
-Cfg_BACKUP_PROG="BackupExcludes.sh"
+Cfg_BACKUP_FOLDER="$HOME/bin/excludes/_Backups"
+Cfg_BACKUP_PROG="$(pwd)/BackupExcludes.sh"
 Cfg_BACKUP_FILE="excludes-backup-$Cfg_DateFmt"
 
 # Define Fetching App / Args
@@ -129,10 +129,11 @@ function FetchLatestExcludesFile() {
 
 DisplayBanner
 
+OriginalFileInfo
+
 BackupExcludesFile
 FetchLatestExcludesFile
 
-OriginalFileInfo
 NewFileInfo
 
 
