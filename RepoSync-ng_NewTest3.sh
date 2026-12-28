@@ -303,14 +303,15 @@ function Do_RepoSync() {
   fi
   
   printf '\n%bSyncing %s to %s...%b\n' "${_C_Cyan:-\e[36m}" "$target_repo" "$dest_dir" "${_C_Reset:-\e[0m}"
-  if dnf5 reposync 
-      --repo="$target_repo" 
-      --destdir="$dest_dir" 
-      "${exclude_args[@]}" 
-      --download-metadata 
-      --delete; then
-          Print_Status "OK" "dnf5 reposync ($target_repo)"
-          return 0
+  
+  if dnf5 reposync \
+        --repo="$target_repo" \
+        --destdir="$dest_dir" \
+        "${exclude_args[@]}" \
+        --download-metadata \
+        --delete; then
+        Print_Status "OK" "dnf5 reposync ($target_repo)"
+        return 0
   else
       exit_code=$?
       Print_Status "ERROR" "dnf5 reposync ($target_repo)" "Exited with code $exit_code (see $log_file)" >&2
