@@ -124,6 +124,6 @@ function CheckRules_Excludes() {
     	  exclude_string=$(IFS=,; echo "${exclude_array[*]}")
 
           DisplayBanner
-	  Do_RepoSync
+	  # Do_RepoSync
 fi
 }
