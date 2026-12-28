@@ -46,7 +46,8 @@ function CheckForDuplicates() {
 
 	if [[ -n "$duplicates" ]]; then
 		echo " " # New Dec 2026
-    	echo "Duplicate entries found in $EXCLUDES_FILE:"
+    	# echo "Duplicate entries found in $EXCLUDES_FILE:"
+		echo "${brightorange}[WARNING]${reset}: Duplicate entries found in ${brightblue}$EXCLUDES_FILE${reset}:"
     	echo "$duplicates"
     	# return 1 or exit 1
 		return 1 # TESTING!!!
