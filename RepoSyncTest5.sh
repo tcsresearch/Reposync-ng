@@ -11,7 +11,11 @@ COLORS_FILE="$HOME/bin/config/Colors2.conf"
 
 IS_ColorsFile_Loaded="0"
 
+############################################################################
 
+
+# TODO: Make a single function that sanity checks and sources an individual file specified as an arg.
+#	e.g. 'source_if_exist FILE'
 
 function SanityChecker_ColorsFileExists() {
 # Ensure the colors file exists
@@ -46,7 +50,7 @@ function SanityChecker_ExcludesFileExists() {
 
 
 # Sanity Checker #
-SanityChecker() {
+SanityChecker_BatchRun() {
     local dir="$1"
     local pattern="$2"
     if [[ -d "$dir" ]]; then
@@ -84,3 +88,5 @@ DetermineNumOfExcludes
 ProcessExcludesFile
 CheckRules_Excludes
 
+# TODO: Add CASE statement for selecting Fedora or Updates
+# Do_RepoSync
