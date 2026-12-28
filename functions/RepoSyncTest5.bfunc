@@ -48,7 +48,7 @@ function CheckForDuplicates() {
 		echo " " # New Dec 2026
     	# echo "Duplicate entries found in $EXCLUDES_FILE:"
 		echo "${orange}[WARNING]${reset}: Duplicate entries found in ${brightblue}$EXCLUDES_FILE${reset}:"
-    	echo "$duplicates"
+    	echo "	${orange}$duplicates${reset}"
 		echo " "
     	# return 1 or exit 1
 		return 1 # TESTING!!!
