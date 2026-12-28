@@ -1,0 +1,94 @@
+# New in v2: Added confirmation for disabled repo.
+
+function Do_RepoSync() {
+    local target_repo="${1:-${REPO_ID:-}}"
+    local exit_code=0
+    local log_file="/var/log/dnf5-reposync-${target_repo:-unknown}.log"
+    local -A repo_status=()
+    local id="" state="" reply=""
+
+    # 1. Verify dnf5 binary is available first
+    if ! command -v dnf5 >/dev/null 2>&1; then
+        Print_Status "ERROR" "Dependency" "dnf5 command not found." >&2
+        return 127
+    fi
+
+    # 2. Populate associative array with repo ID -> enabled/disabled status
+    while read -r id state; do
+        [[ -n "$id" && "$id" != "repo" ]] && repo_status["$id"]="$state"
+    done < <(dnf5 repo list --all --quiet 2>/dev/null | awk 'NR>1 && NF>=3 {print $1, $NF}')
+
+    # 3. Handle explicit help flags or missing repo argument
+    if [[ "$target_repo" == "-h" || "$target_repo" == "--help" ]]; then
+        _Do_RepoSync_Usage repo_status
+        return 0
+    fi
+
+    if [[ -z "$target_repo" ]]; then
+        Print_Status "ERROR" "Usage" "Missing repository ID." >&2
+        _Do_RepoSync_Usage repo_status
+        return 1
+    fi
+
+    # 4. Validate characters and verify target_repo exists as a key in repo_status
+    if [[ ! "$target_repo" =~ ^[a-zA-Z0-9._-]+$ ]] || [[ ! -v repo_status["$target_repo"] ]]; then
+        Print_Status "ERROR" "Validation" "Invalid or unknown repository: '$target_repo'" >&2
+        _Do_RepoSync_Usage repo_status
+        return 1
+    fi
+
+    # 5. Check that DEST_DIR is set, safe, existing, and writable
+    if [[ -z "${DEST_DIR:-}" ]]; then
+        Print_Status "ERROR" "Validation" "DEST_DIR is not set." >&2
+        return 1
+    fi
+
+    case "$DEST_DIR" in
+        "/"|"/bin"|"/boot"|"/dev"|"/etc"|"/home"|"/lib"|"/lib64"|"/opt"|"/proc"|"/root"|"/run"|"/sbin"|"/srv"|"/sys"|"/tmp"|"/usr"|"/var")
+            Print_Status "ERROR" "Path Guard" "Refusing to run --delete on system path: '$DEST_DIR'" >&2
+            return 1
+            ;;
+    esac
+
+    if [[ ! -d "$DEST_DIR" ]]; then
+        Print_Status "ERROR" "Destination" "Directory does not exist: '$DEST_DIR'" >&2
+        return 1
+    elif [[ ! -w "$DEST_DIR" ]]; then
+        Print_Status "ERROR" "Destination" "Directory is not writable: '$DEST_DIR'" >&2
+        return 1
+    fi
+
+    # 6. Warn and require confirmation if the repository is currently disabled
+    if [[ "${repo_status[$target_repo]}" != "enabled" ]]; then
+        Print_Status "WARN" "Repository Status" "'$target_repo' is currently disabled on this system." >&2
+        if [[ ! -t 0 ]]; then
+            Print_Status "ERROR" "Confirmation" "Non-interactive shell detected; refusing to sync disabled repo without confirmation." >&2
+            return 1
+        fi
+        read -r -p "Are you sure you want to sync disabled repo '$target_repo'? [y/N]: " reply
+        if [[ ! "$reply" =~ ^[Yy]([Ee][Ss])?$ ]]; then
+            Print_Status "WARN" "Aborted" "Sync of disabled repository '$target_repo' cancelled by user." >&2
+            return 1
+        fi
+    fi
+
+    printf '%bSyncing %s (%s) to %s...%b\n' \
+        "${_C_Cyan:-\e[36m}" "$target_repo" "${repo_status[$target_repo]}" "$DEST_DIR" "${_C_Reset:-\e[0m}"
+
+    # 7. Execute DNF5 reposync with error handling and exit-code logging
+    if dnf5 reposync \
+        --repo="$target_repo" \
+        --destdir="$DEST_DIR" \
+        "${EXCLUDE_ARGS[@]}" \
+        --download-metadata \
+        --delete; then
+        Print_Status "OK" "dnf5 reposync ($target_repo)"
+        return 0
+    else
+        exit_code=$?
+        Print_Status "ERROR" "dnf5 reposync ($target_repo)" "Exited with code $exit_code (see $log_file)" >&2
+        printf '[%s] ERROR: dnf5 reposync failed for %s with exit code %d\n' \
+            "$(date '+%Y-%m-%d %H:%M:%S')" "$target_repo" "$exit_code" >> "$log_file"
+        return "$exit_code"
+    fi
+}
