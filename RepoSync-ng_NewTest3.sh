@@ -312,13 +312,13 @@ function Do_RepoSync() {
         --delete; then
         Print_Status "OK" "dnf5 reposync ($target_repo)"
         return 0
-  else
-      exit_code=$?
-      Print_Status "ERROR" "dnf5 reposync ($target_repo)" "Exited with code $exit_code (see $log_file)" >&2
-      printf '[%s] ERROR: dnf5 reposync failed for %s with exit code %d\n' 
-      "$(date '+%Y-%m-%d %H:%M:%S')" "$target_repo" "$exit_code" >> "$log_file"
-      return "$exit_code"
-  fi
+ else
+        exit_code=$?
+        Print_Status "ERROR" "dnf5 reposync ($target_repo)" "Exited with code $exit_code (see $log_file)" >&2
+        printf '[%s] ERROR: dnf5 reposync failed for %s with exit code %d\n' \
+            "$(date '+%Y-%m-%d %H:%M:%S')" "$target_repo" "$exit_code" >> "$log_file"
+        return "$exit_code"
+    fi
 }
 
 # ==============================================================================
