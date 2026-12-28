@@ -49,6 +49,7 @@ function CheckForDuplicates() {
     	# echo "Duplicate entries found in $EXCLUDES_FILE:"
 		echo "${orange}[WARNING]${reset}: Duplicate entries found in ${brightblue}$EXCLUDES_FILE${reset}:"
     	echo "$duplicates"
+		echo " "
     	# return 1 or exit 1
 		return 1 # TESTING!!!
 	fi
