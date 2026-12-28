@@ -1,0 +1,110 @@
+function _Do_RepoSync_Usage() {
+    # Receive the associative array by nameref so we can read both keys and statuses
+    local -n _repos_ref="$1"
+    local repo_id=""
+    local status=""
+    local status_badge=""
+    local -a sorted_ids=()
+
+    printf 'Usage: %s <repo_id>\n\n' "${FUNCNAME[1]:-Do_RepoSync}" >&2
+    printf 'Description:\n' >&2
+    printf '  Syncs a valid DNF5 repository to DEST_DIR (%s) with metadata and cleanup.\n\n' "${DEST_DIR:-<unset>}" >&2
+
+    if (( ${#_repos_ref[@]} > 0 )); then
+        printf 'Available system repositories:\n' >&2
+        # Sort repo IDs alphabetically for clean display
+        mapfile -t sorted_ids < <(printf '%s\n' "${!_repos_ref[@]}" | sort)
+
+        for repo_id in "${sorted_ids[@]}"; do
+            status="${_repos_ref[$repo_id]}"
+            if [[ "$status" == "enabled" ]]; then
+                status_badge="${_C_Green:-\e[32m}(enabled)${_C_Reset:-\e[0m}"
+            else
+                status_badge="${_C_Orange:-\e[38;5;208m}(disabled)${_C_Reset:-\e[0m}"
+            fi
+            printf '  - %-35s %b\n' "$repo_id" "$status_badge" >&2
+        done
+    else
+        printf 'Available system repositories: (none found)\n' >&2
+    fi
+}
+
+function Do_RepoSync() {
+    local target_repo="${1:-${REPO_ID:-}}"
+    local exit_code=0
+    local log_file="/var/log/dnf5-reposync-${target_repo:-unknown}.log"
+    local -A repo_status=()
+    local id="" state=""
+
+    # 1. Verify dnf5 binary is available first
+    if ! command -v dnf5 >/dev/null 2>&1; then
+        Print_Status "ERROR" "Dependency" "dnf5 command not found." >&2
+        return 127
+    fi
+
+    # 2. Populate associative array with repo ID -> enabled/disabled status
+    # In dnf5 repo list --all, $1 is repo id and $NF (last column) is enabled/disabled
+    while read -r id state; do
+        [[ -n "$id" && "$id" != "repo" ]] && repo_status["$id"]="$state"
+    done < <(dnf5 repo list --all --quiet 2>/dev/null | awk 'NR>1 && NF>=3 {print $1, $NF}')
+
+    # 3. Handle explicit help flags or missing repo argument
+    if [[ "$target_repo" == "-h" || "$target_repo" == "--help" ]]; then
+        _Do_RepoSync_Usage repo_status
+        return 0
+    fi
+
+    if [[ -z "$target_repo" ]]; then
+        Print_Status "ERROR" "Usage" "Missing repository ID." >&2
+        _Do_RepoSync_Usage repo_status
+        return 1
+    fi
+
+    # 4. Validate characters and verify target_repo exists as a key in repo_status
+    if [[ ! "$target_repo" =~ ^[a-zA-Z0-9._-]+$ ]] || [[ ! -v repo_status["$target_repo"] ]]; then
+        Print_Status "ERROR" "Validation" "Invalid or unknown repository: '$target_repo'" >&2
+        _Do_RepoSync_Usage repo_status
+        return 1
+    fi
+
+    # 5. Check that DEST_DIR is set, safe, existing, and writable
+    if [[ -z "${DEST_DIR:-}" ]]; then
+        Print_Status "ERROR" "Validation" "DEST_DIR is not set." >&2
+        return 1
+    fi
+
+    case "$DEST_DIR" in
+        "/"|"/bin"|"/boot"|"/dev"|"/etc"|"/home"|"/lib"|"/lib64"|"/opt"|"/proc"|"/root"|"/run"|"/sbin"|"/srv"|"/sys"|"/tmp"|"/usr"|"/var")
+            Print_Status "ERROR" "Path Guard" "Refusing to run --delete on system path: '$DEST_DIR'" >&2
+            return 1
+            ;;
+    esac
+
+    if [[ ! -d "$DEST_DIR" ]]; then
+        Print_Status "ERROR" "Destination" "Directory does not exist: '$DEST_DIR'" >&2
+        return 1
+    elif [[ ! -w "$DEST_DIR" ]]; then
+        Print_Status "ERROR" "Destination" "Directory is not writable: '$DEST_DIR'" >&2
+        return 1
+    fi
+
+    printf '%bSyncing %s (%s) to %s...%b\n' \
+        "${_C_Cyan:-\e[36m}" "$target_repo" "${repo_status[$target_repo]}" "$DEST_DIR" "${_C_Reset:-\e[0m}"
+
+    # 6. Execute DNF5 reposync with error handling and exit-code logging
+    if dnf5 reposync \
+        --repo="$target_repo" \
+        --destdir="$DEST_DIR" \
+        "${EXCLUDE_ARGS[@]}" \
+        --download-metadata \
+        --delete; then
+        Print_Status "OK" "dnf5 reposync ($target_repo)"
+        return 0
+    else
+        exit_code=$?
+        Print_Status "ERROR" "dnf5 reposync ($target_repo)" "Exited with code $exit_code (see $log_file)" >&2
+        printf '[%s] ERROR: dnf5 reposync failed for %s with exit code %d\n' \
+            "$(date '+%Y-%m-%d %H:%M:%S')" "$target_repo" "$exit_code" >> "$log_file"
+        return "$exit_code"
+    fi
+}
