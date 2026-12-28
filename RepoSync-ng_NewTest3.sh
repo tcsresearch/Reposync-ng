@@ -4,13 +4,13 @@ set -euo pipefail
 # ==============================================================================
 # Configuration
 # ==============================================================================
-BASE_REPO_DIR="${HOME}/dnf5-repos"
-EXCLUDE_DIR="${HOME}/bin/excludes"
-LOG_DIR="${HOME}/bin/logs"
-BFUNC_DIR="${HOME}/bin/functions"
+    BASE_REPO_DIR="${HOME}/dnf5-repos"
+    EXCLUDE_DIR="${HOME}/bin/excludes"
+    LOG_DIR="${HOME}/bin/logs"
+    BFUNC_DIR="${HOME}/bin/functions"
 
 # Set to 'true' to show disabled repos in the usage list, or 'false' for enabled only
-SHOW_DISABLED_IN_HELP=false
+    SHOW_DISABLED_IN_HELP=false
 
 # ==============================================================================
 # Source .bfunc Library
@@ -292,28 +292,31 @@ function Do_RepoSync() {
   local exit_code=0
   local log_file="${LOG_DIR}/dnf5-reposync-${target_repo}.log"
   if Is_Protected_Dest_Path "$dest_dir"; then
-  return 1
+      return 1
   fi
+  
   mkdir -p "$dest_dir" "$LOG_DIR"
+ 
   if [[ ! -w "$dest_dir" ]]; then
-  Print_Status "ERROR" "Destination" "Directory is not writable: '$dest_dir'" >&2
-  return 1
+      Print_Status "ERROR" "Destination" "Directory is not writable: '$dest_dir'" >&2
+      return 1
   fi
+  
   printf '\n%bSyncing %s to %s...%b\n' "${_C_Cyan:-\e[36m}" "$target_repo" "$dest_dir" "${_C_Reset:-\e[0m}"
   if dnf5 reposync 
-  --repo="$target_repo" 
-  --destdir="$dest_dir" 
-  "${exclude_args[@]}" 
-  --download-metadata 
-  --delete; then
-  Print_Status "OK" "dnf5 reposync ($target_repo)"
-  return 0
+      --repo="$target_repo" 
+      --destdir="$dest_dir" 
+      "${exclude_args[@]}" 
+      --download-metadata 
+      --delete; then
+          Print_Status "OK" "dnf5 reposync ($target_repo)"
+          return 0
   else
-  exit_code=$?
-  Print_Status "ERROR" "dnf5 reposync ($target_repo)" "Exited with code $exit_code (see $log_file)" >&2
-  printf '[%s] ERROR: dnf5 reposync failed for %s with exit code %d\n' 
-  "$(date '+%Y-%m-%d %H:%M:%S')" "$target_repo" "$exit_code" >> "$log_file"
-  return "$exit_code"
+      exit_code=$?
+      Print_Status "ERROR" "dnf5 reposync ($target_repo)" "Exited with code $exit_code (see $log_file)" >&2
+      printf '[%s] ERROR: dnf5 reposync failed for %s with exit code %d\n' 
+      "$(date '+%Y-%m-%d %H:%M:%S')" "$target_repo" "$exit_code" >> "$log_file"
+      return "$exit_code"
   fi
 }
 
@@ -339,61 +342,61 @@ function main() {
   done < <(dnf5 repo list --all --quiet 2>/dev/null | awk 'NR>1 && NF>=3 {print $1, $NF}')
 
   while (( $# > 0 )); do
-  case "$1" in
-  -h|--help)
-  _Do_RepoSync_Usage repo_status
-  exit 0
-  ;;
-  -r|--repo)
-  target_repo="${2:-}"
-  shift 2
-  ;;
-  -d|--destdir)
-  custom_dest="${2:-}"
-  shift 2
-  ;;
-  --)
-  shift
-  pos_args+=("$@")
-  break
-  ;;
-  -*)
-  Print_Status "ERROR" "Usage" "Unknown option: '$1'" >&2
-  _Do_RepoSync_Usage repo_status
-  exit 1
-  ;;
-  *)
-  pos_args+=("$1")
-  shift
-  ;;
-  esac
+      case "$1" in
+          -h|--help)
+              _Do_RepoSync_Usage repo_status
+              exit 0
+          ;;
+          -r|--repo)
+              target_repo="${2:-}"
+              shift 2
+          ;;
+          -d|--destdir)
+              custom_dest="${2:-}"
+              shift 2
+          ;;
+          --)
+          shift
+          pos_args+=("$@")
+          break
+          ;;
+          -*)
+              Print_Status "ERROR" "Usage" "Unknown option: '$1'" >&2
+              _Do_RepoSync_Usage repo_status
+              exit 1
+          ;;
+          *)
+              pos_args+=("$1")
+              shift
+          ;;
+      esac
   done
 
   [[ -z "$target_repo" && ${#pos_args[@]} -ge 1 ]] && target_repo="${pos_args[0]}"
   [[ -z "$custom_dest" && ${#pos_args[@]} -ge 2 ]] && custom_dest="${pos_args[1]}"
   if [[ -z "$target_repo" ]]; then
-  Print_Status "ERROR" "Usage" "Missing repository ID." >&2
-  _Do_RepoSync_Usage repo_status
-  exit 1
+      Print_Status "ERROR" "Usage" "Missing repository ID." >&2
+      _Do_RepoSync_Usage repo_status
+      exit 1
   fi
 
   if [[ ! "$target_repo" =~ ^[a-zA-Z0-9._-]+$ ]] || [[ ! -v repo_status["$target_repo"] ]]; then
-  Print_Status "ERROR" "Validation" "Invalid or unknown repository: '$target_repo'" >&2
-  _Do_RepoSync_Usage repo_status
-  exit 1
+      Print_Status "ERROR" "Validation" "Invalid or unknown repository: '$target_repo'" >&2
+      _Do_RepoSync_Usage repo_status
+      exit 1
   fi
 
   if [[ "${repo_status[$target_repo]}" != "enabled" ]]; then
-  Print_Status "WARN" "Repository Status" "'$target_repo' is currently disabled on this system." >&2
-  if [[ ! -t 0 ]]; then
-  Print_Status "ERROR" "Confirmation" "Non-interactive shell detected; refusing to sync disabled repo." >&2
-  exit 1
+      Print_Status "WARN" "Repository Status" "'$target_repo' is currently disabled on this system." >&2
+      if [[ ! -t 0 ]]; then
+          Print_Status "ERROR" "Confirmation" "Non-interactive shell detected; refusing to sync disabled repo." >&2
+      exit 1
   fi
   read -r -p "Are you sure you want to sync disabled repo '$target_repo'? [y/N]: " reply
   if [[ ! "$reply" =~ ^Yy?$ ]]; then
-  Print_Status "WARN" "Aborted" "Sync of disabled repository '$target_repo' cancelled." >&2
-  exit 1
-  fi
+      Print_Status "WARN" "Aborted" "Sync of disabled repository '$target_repo' cancelled." >&2
+      exit 1
+      fi
   fi
 
   local dest_dir="${custom_dest:-${BASE_REPO_DIR}/${target_repo}}"
