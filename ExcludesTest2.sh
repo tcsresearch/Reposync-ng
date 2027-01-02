@@ -39,6 +39,7 @@ EXCLUDE_PACKAGES=$(
 # dnf reposync --repoid=$REPO_ID "$EXCLUDE_ARGS"
 
 echo "----- Excludes -----"
-echo "$EXCLUDE_PACKAGES"
+# echo "$EXCLUDE_PACKAGES"
+printf '%s\n' "$EXCLUDE_PACKAGES" | more
 echo " "
 
